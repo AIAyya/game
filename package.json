@@ -1,0 +1,23 @@
+{
+  "name": "sixth-pier",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "meeting": "node server/index.js --meeting",
+    "test": "node --test",
+    "load": "node tools/rehearsal.js",
+    "smoke": "node tools/smoke.js"
+  },
+  "dependencies": {
+    "@fontsource/roboto-slab": "5.3.1",
+    "@fontsource/rubik": "5.3.1",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

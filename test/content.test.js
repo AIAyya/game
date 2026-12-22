@@ -1,0 +1,38 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { loadContent } from '../server/content.js'
+
+test('two teams, personal nicknames, no raw export or double counting', () => {
+  for (const n of [5,6]) {
+    const teams = [9,7].map((size, t) => ({
+      name:'Флот '+t, social:{teamId:'id'+t, editions:[{feedback:'секрет'}]},
+      crew:Array.from({length:size}, (_,i)=>({id:String(i), name:'А '+i,nick:' Гроза ',selected:false})),
+      history:Array.from({length:n},(_,i)=>({sprintName:'Спринт '+(i+1), goalsDone:i===0?t+2:1, goalsTotal:i===0?t+2:2, completedSp:12})),
+      metrics:{completedSp:12}
+    }))
+    const data=loadContent({teams})
+    assert.equal(data.crew.length,16)
+    assert.equal(new Set(data.crew.map(p=>p.id)).size,16)
+    assert.equal(data.crew[0].nick,'Гроза')
+    assert.deepEqual(data.history.map(h=>h.sprints),[n,n])
+    assert.equal(data.history[0].sp,n*12)
+    assert.deepEqual(data.history.map(h=>h.done),[n+1,n+2])
+    assert.ok(!JSON.stringify(data).includes('секрет'))
+  }
+})
+test('route has 48 positions and rejects broken or duplicate keys',()=>{
+  const {waves}=loadContent()
+  assert.equal(waves.flatMap(w=>w.targets).length,48)
+  assert.throws(()=>loadContent(null,{waves:[]}))
+  assert.throws(()=>loadContent(null,{waves:waves.map(w=>({...w,refs:[['1'],[],[]]}))}))
+})
+test('meeting validates counts, journal descriptions and the future goals',()=>{
+  const {waves}=loadContent()
+  const route=waves.map((wave,i)=>({...wave,refs:[['group-'+i],[],[]]}))
+  assert.equal(loadContent(null,{waves:route,referenceCount:16}).waves.length,16)
+  assert.throws(()=>loadContent(null,{waves:route,referenceCount:15}))
+  assert.throws(()=>loadContent(null,{waves:waves.map(w=>({...w,details:['missing']}))}))
+  assert.throws(()=>loadContent(null,{goals:['а'.repeat(241)]}))
+  assert.throws(()=>loadContent(null,{goals:Array(51).fill('Горизонт')}))
+  assert.deepEqual(loadContent(null,{goals:[' Цель ']}).goals,['Цель'])
+})
