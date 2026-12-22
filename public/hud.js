@@ -1,37 +1,16 @@
 import {icon,esc} from './icons.js'
 import {paintPortrait} from './lobby.js'
+import {battle,journalEntry} from './waves.js'
 
 const hud=document.querySelector('#hud')
 const stages={lobby:'Шестой причал',practice:'Пристрелка',battle:'Оборона причала',boss:'Последняя крошка',awards:'Истории в бронзе',mic:'Голос экипажа',goals:'Общий курс',finale:'Пиратский вестник'}
-const names=['Первые следы','Новые способы входа','Узкие места','Финишная прямая']
-const journalRow=(results,targets)=>targets.map((t,i)=>'<span class="'+(results?.[i]||'')+'">'+esc(t)+'</span>').join('')
-const outcome={won:'Вспомнили',skipped:'Пропуск',escaped:'Ушли в море'}
-
 export function logbook(s,c){
   const summary=c.history.map((h,i)=>'<p><b>'+esc(c.teams[i])+'</b> · Спринтов '+h.sprints+' · Цели '+h.done+' из '+h.total+' · '+h.sp+' SP</p>').join('')
   const credits=s.authors.map(id=>s.crew.find(p=>p.id===id)).filter(Boolean)
   return '<h2>Журнал флота</h2>'+summary+(s.note?'<p class="note">Записка из I квартала · Cookie_not_found</p>':'')+
     (credits.length?'<h3>Номер подготовили</h3><p>'+credits.map(p=>esc([p.name,p.nick].filter(Boolean).join(' · '))).join('<br>')+'</p>':'')+
     (!s.journal.length?'<p>Здесь появятся страницы «Пиратского вестника». В каждом квартале по четыре атаки.</p>':'')+
-    s.journal.map(row=>{
-      const w=c.waves[row.wave]
-      return '<details><summary>Q'+(Math.floor(row.wave/4)+1)+' · '+esc(w.title)+'</summary>'+w.targets.map((t,i)=>'<p><b>'+esc(t)+'</b> · '+outcome[row.results[i]]+
-        (w.details?'<br><small>'+esc(w.details[i])+'</small>':'')+'</p>').join('')+'</details>'
-    }).join('')
-}
-
-function battle(s,c){
-  const q=Math.floor(s.wave/4), w=c.waves[s.wave],row=s.journal.find(r=>r.wave===s.wave)
-  const timing=Math.max(0,Math.ceil(s.remaining))
-  if(s.phase==='summary')return '<section class="board paper"><small>ПИРАТСКИЙ ВЕСТНИК  /  '+(q+1)+' ИЗ 4</small><h2>'+names[q]+'</h2>'+
-    s.journal.filter(r=>Math.floor(r.wave/4)===q).map(r=>'<div class="summary-row"><b>'+esc(c.waves[r.wave].title)+'</b><div>'+journalRow(r.results,c.waves[r.wave].targets)+'</div></div>').join('')+
-    '<p class="small">Страница возвращена · '+timing+' с</p></section>'
-  const labels=s.phase==='result'?row?.results:s.enemies.map(e=>e.hp===0?'won':'')
-  let callout=''
-  if(s.phase==='intro')callout='<h3>На горизонте!</h3>'+esc(w.title)+' · '+timing
-  if(s.phase==='result')callout='<h3>'+esc(w.title)+'</h3>'+(s.wave===3&&s.note?'Нашли записку · Cookie_not_found':'В журнале появилась запись')+' · '+timing
-  return '<div class="mission dark"><strong>Q'+(q+1)+' · '+(s.wave%4+1)+'/4 · '+esc(w.title)+'</strong><div class="targets">'+journalRow(labels,w.targets)+'</div></div>'+
-    (callout?'<div class="callout dark">'+callout+'</div>':'')
+    s.journal.map(row=>journalEntry(row,c.waves[row.wave])).join('')
 }
 
 function bossPrompt(s){

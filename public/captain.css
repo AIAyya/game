@@ -55,6 +55,8 @@
 #panel ol{margin:4px 0 0;padding-left:1.7em}
 #panel li{padding:3px}
 #panel li::marker{font-weight:bold;color:#986037}
+#panel .cp-targets{margin-bottom:10px}
+#panel .cp-targets li+li{margin-top:5px}
 @media(max-width:390px),(max-height:535px){
   #panel{font-size:12px;gap:6px;padding:10px;inset:7px 7px 19px auto;width:min(420px,calc(100vw - 14px))}
   #panel .cp-tabs button{font-size:.87em}
