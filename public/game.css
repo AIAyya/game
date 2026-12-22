@@ -1,0 +1,40 @@
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-align:center}
+#hud button,#hud section,.goals{pointer-events:auto}
+#hud .dark{display:block;text-align:center;width:max-content;max-width:min(65vw,740px);overflow-wrap:anywhere;line-height:1.45;padding:10px 24px}
+.mission,.callout,.control,.pause,.paper,.hand{position:absolute;left:50%;translate:-50% 0}
+.mission{top:var(--space)}
+.mission strong{display:block;font:900 clamp(18px,1.55vw,26px) Slab;color:#ffe9ad}
+.mission small{color:#ffd060;letter-spacing:3px}
+#hud .mission.finale strong{font-size:clamp(22px,3vw,46px)}
+.callout{top:40%}
+#hud .pause{top:51%;font-size:22px;z-index:4}
+.control{bottom:var(--space)}
+.hand{bottom:calc(var(--space) + 60px)}
+.paper{top:50%;translate:-50% -50%;width:min(530px,85vw);max-height:74vh;overflow:auto;line-height:1.6}
+.paper small{letter-spacing:2px;font-weight:700;color:#9e4e2f}
+.paper h2{margin:.35em 0}
+.summary-row{padding:.52em 0;border-top:1px solid #bb884c}
+.summary-row b{font-size:1.1em}
+.targets,.summary-row div{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:.25em;font-size:.92em;flex-wrap:wrap}
+.targets span,.summary-row span{border-radius:8px;padding:.2em .5em;background:#d9b46927}
+.won:before{content:'✓ ';color:#36cd83}.summary-row .won:before{color:#12684c}
+.escaped:before{content:'↝ '}.skipped:before{content:'− '}
+.goals{max-height:38vh;overflow:auto}
+.goals div{max-width:520px;white-space:pre-line;text-align:left;padding:.3em}
+.award{overflow-wrap:anywhere;user-select:text}
+.award h3{margin:1em auto .6em;color:#a34825}
+.award canvas{height:120px;display:block;margin:auto}
+.award p{white-space:pre-line;margin-top:.55em}
+summary{cursor:pointer;padding:9px 0}
+details{border-bottom:1px solid #ba8657}
+details p{font-size:.92em;font-weight:400}
+.note{padding:10px;background:#ffe19d}
+@media(max-width:1100px){
+ .control{bottom:calc(var(--space) + 55px)}.hand{bottom:calc(var(--space) + 113px)}
+ #hud .mission{max-width:54vw;padding:6px 12px}
+ #hud .targets{gap:4px}
+}
+@media(max-width:740px){
+ .mission{top:70px}#hud .mission{max-width:94vw}#hud .dark{font-size:12px}
+ #actions .dark{padding:0 12px}#actions .round{padding:0}
+}

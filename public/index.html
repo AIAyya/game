@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Пиратская бухта · Шестой причал</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/game.css">
+  <link rel="stylesheet" href="/captain.css">
+  <script type="module" src="/client.js"></script>
+</head>
+<body>
+  <canvas id="island" aria-label="Шестой причал"></canvas>
+  <div id="cover">
+    <h1 aria-label="Пиратская бухта. Итоги 2026">
+      <svg viewBox="0 0 680 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="topGold" x2="0" y2="1">
+            <stop stop-color="#fffef2"/><stop offset=".58" stop-color="#fff5ce"/><stop offset="1" stop-color="#ffce76"/>
+          </linearGradient>
+          <linearGradient id="lowGold" x2=".02" y2="1">
+            <stop stop-color="#fff590"/><stop offset=".42" stop-color="#ffdd4c"/><stop offset="1" stop-color="#ff9820"/>
+          </linearGradient>
+          <path id="arc" d="M25 133 Q340 46 655 133"/>
+          <text id="first" text-anchor="middle" font-size="92" letter-spacing="-2.5"><textPath href="#arc" startOffset="50%">ПИРАТСКАЯ</textPath></text>
+          <text id="last" text-anchor="middle" x="340" y="221" font-size="151" letter-spacing="-4">БУХТА</text>
+          <g id="title"><use href="#first"/><use href="#last"/></g>
+        </defs>
+        <g stroke-linejoin="round" fill="#152937" stroke="#142d3c" stroke-width="24">
+          <use href="#title" y="12"/><use href="#title"/>
+          <use href="#title" fill="#bb551d" stroke="#803e23" stroke-width="5" y="9"/>
+          <use href="#first" stroke="#fff4b8" stroke-width="2" fill="url(#topGold)"/>
+          <use href="#last" stroke="#fff699" stroke-width="3" fill="url(#lowGold)"/>
+        </g>
+        <g stroke="#402427" stroke-width="5" stroke-linejoin="round">
+          <path fill="#bc3025" d="M125 242l86 7v57l-100-12 21-24-14-29z M555 242l-86 7v57l100-12-21-24 14-29z"/>
+          <path fill="#82212a" d="M178 283l33 23-1-45M502 283l-33 23 1-45"/>
+          <path fill="#e24a29" d="M178 229Q340 208 502 229v57q-162-19-324 0z"/>
+        </g>
+        <path fill="none" stroke="#ff8941" stroke-width="4" d="M182 235Q339 215 498 235"/>
+        <text fill="#fff3cd" text-anchor="middle" font-family="Rubik" font-size="27" letter-spacing="3.2" y="262" x="340" font-weight="800">ИТОГИ 2026</text>
+        <path fill="#ffdb6c" d="M215 242l4 9 10 3-10 4-4 9-4-9-10-4 10-3z M465 242l4 9 10 3-10 4-4 9-4-9-10-4 10-3z"/>
+      </svg>
+    </h1>
+    <section class="board" id="board" aria-label="Экипаж"><h2>Поднимаем паруса…</h2></section>
+  </div>
+  <header id="top">
+    <div class="tools"><span id="online" class="dark"></span><button id="info" class="round dark" title="Как играть" aria-label="Как играть"></button></div>
+    <div class="tools"><button id="audio" class="round dark"></button><button id="fullscreen" class="round dark" title="На весь экран" aria-label="На весь экран"></button></div>
+  </header>
+  <main id="hud" hidden></main>
+  <div id="actions" class="tools">
+    <button id="captain" class="dark"></button>
+    <button id="watch" class="dark" hidden>Наблюдать</button>
+    <button id="log" class="dark" hidden>Журнал</button>
+    <button id="leave" class="dark round" hidden title="Выйти из экипажа" aria-label="Выйти из экипажа"></button>
+  </div>
+  <aside id="panel" class="board" hidden aria-label="Пульт капитана"></aside>
+  <dialog id="modal" class="board"></dialog>
+  <output id="notice" role="status" hidden></output>
+</body>
+</html>
