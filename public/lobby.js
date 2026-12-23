@@ -20,12 +20,13 @@ export function lobby(send){
     const crew=state.crew.filter(c=>(c.teams||[c.team]).includes(team))
     const tabs=content.teams.map((t,i)=>'<button data-team="'+i+'" class="'+(team===i?'chosen':'')+'" aria-pressed="'+(team===i)+'">'+icon('ship')+esc(t)+'</button>').join('')
     board.innerHTML='<h2>Выбери пирата</h2><div class="tabs">'+tabs+'</div><div class="roster">'+
-      (crew.map((p,i)=>'<button data-index="'+i+'" class="member" title="'+esc(p.name+' · '+p.nick)+'" '+(p.status==='free'?'':'disabled')+'>'+
-        '<canvas width="182" height="166"></canvas><b>'+esc(p.name)+'</b><span>'+esc(p.nick||PROFILES[p.profile])+'</span>'+
+      (crew.map((p,i)=>'<button data-index="'+i+'" class="member" title="'+esc([p.nick,p.name].filter(Boolean).join(' · '))+'" '+(p.status==='free'?'':'disabled')+'>'+
+        '<canvas width="182" height="166"></canvas><b>'+esc(p.nick||p.name)+'</b>'+
+        (p.nick&&p.name?'<span>'+esc(p.name)+'</span>':'')+
         (p.status==='free'?'':'<small>'+(p.status==='online'?'На борту':'На брони')+'</small>')+'</button>').join('')||
        '<div class="empty">Стань первым пиратом экипажа</div>')+
       '</div><button id="new" class="primary wide new">'+icon('add')+'Создать пирата</button>'+
-      '<p class="small center footnote">Если тебя нет в списке</p>'
+      '<p class="small center footnote">'+(content.history.length?'Если тебя нет в списке':'Демо · Вымышленные экипажи')+'</p>'
     board.querySelectorAll('[data-team]').forEach(btn=>btn.onclick=()=>selectTeam(+btn.dataset.team))
     board.querySelectorAll('[data-index]').forEach((btn,i)=>{
       paintPortrait(btn.firstChild,crew[i],.84)
@@ -36,8 +37,8 @@ export function lobby(send){
   function edit(card){
     selected=card?{...card}:{team,name:'',nick:'',color:0,profile:0}
     confirmTwin=false
-    board.innerHTML='<button class="back">'+icon('back')+'К экипажу</button><h2>'+(card?'Твой пират':'Новый пират')+'</h2>'+
-      '<form>'+ (card?'<h3 class="center">'+esc(card.name)+'</h3><p class="center small">'+esc([card.nick,content.teams[team]].filter(Boolean).join(' · '))+'</p>':
+    board.innerHTML='<button class="back">'+icon('back')+'К экипажу</button><h2>'+(card?esc(card.nick||card.name):'Новый пират')+'</h2>'+
+      '<form>'+ (card?'<p class="center small">'+esc([card.nick&&card.name,content.teams[team]].filter(Boolean).join(' · '))+'</p>':
       '<select aria-label="Экипаж" name="team">'+content.teams.map((t,i)=>'<option value="'+i+'" '+(i===team?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+
       '<div class="fields"><label>Имя<input name="name" maxlength="40" placeholder="Твоё имя" required></label>'+
       '<label>Ник<input name="nick" maxlength="40" placeholder="По желанию"></label></div>')+
@@ -53,7 +54,7 @@ export function lobby(send){
     const form=board.querySelector('form')
     function refresh(){
       paintPortrait(form.querySelector('.editor canvas'),selected)
-      form.querySelector('#look').textContent=PROFILES[selected.profile]
+      form.querySelector('#look').textContent='Костюм · '+PROFILES[selected.profile]
       form.querySelectorAll('[data-look]').forEach((btn,i)=>{
         paintPortrait(btn.firstChild,{profile:i,color:selected.color},.8)
         btn.classList.toggle('chosen',selected.profile===i)

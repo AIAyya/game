@@ -124,6 +124,36 @@ test('asset endpoint serves public pages but no meeting, source or database file
   }
 })
 
+test('upgrading default Bay outfits keeps an existing meeting and its chosen costumes', async t => {
+  const dir=await mkdtemp(join(tmpdir(),'pirate-bay-'))
+  const db=join(dir,'meeting.sqlite')
+  try {
+    const data=loadContent({teams:[
+      {name:'Запад',crew:[{name:'Дима',nick:'Гром',id:'p3'},{name:'Лена',nick:'Риф',id:'p2'}]},
+      {name:'Восток',crew:[{name:'Федя',nick:'Штиль',id:'p1'}]}
+    ]})
+    const previous=structuredClone(data)
+    previous.crew.forEach((card,i)=>{card.profile=[0,1,6][i]})
+    const first=await start(t,db,previous)
+    const captain=await client(first)
+    await captain.login(adminKey)
+    const id=data.crew[0].id
+    captain.send({type:'join',id,profile:11,color:3})
+    await captain.next('ack')
+    await captain.captain('saveGoals',{goals:['Дойти до рифа']})
+    await first.stop()
+    const second=await start(t,db,data)
+    const restored=await client(second)
+    await restored.login(adminKey)
+    assert.deepEqual(restored.state.admin.goals,['Дойти до рифа'])
+    assert.equal(restored.state.crew[0].profile,11)
+    assert.equal(restored.state.crew[0].color,3)
+    await second.stop()
+  } finally {
+    await rm(dir,{recursive:true,force:true})
+  }
+})
+
 test('SQLite checkpoint restores the published award, private goals and new pirate without reconnecting old sessions', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'pirate-test-'))
   const db = join(dir, 'meeting.sqlite')
