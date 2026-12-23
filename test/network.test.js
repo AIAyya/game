@@ -7,12 +7,13 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
 import { createGame } from '../server/index.js'
+import { loadContent } from '../server/content.js'
 
 const invite = randomUUID()
 const adminKey = randomUUID()
 
-async function start(t, db) {
-  const game = createGame({ invite, adminKey, db })
+async function start(t, db, content) {
+  const game = createGame({ invite, adminKey, db, content })
   let closing
   const stop = () => closing ??= game.close()
   t.after(stop)
@@ -53,6 +54,25 @@ async function client({ host }) {
   }
   return { state, send, next, login, captain, close }
 }
+
+test('journal sends named work and approved keys but no private source fields or captain notes', async t => {
+  const base=loadContent()
+  const first={ title:'Пробный выход', targets:['Дельфин','Чайка','Маяк'],
+    initiatives:['Помощь дельфинам','Учёт птиц','Освещение порта'],
+    epics:[[{title:'Учёт популяции',key:'SEA-123',owner:'private'}],[{title:'Пролёт'}],[{title:'Прожектор'}]],
+    internal:'private',tip:'Вопрос ведущему' }
+  const content=loadContent(null,{waves:[first,...base.waves.slice(1)]})
+  const server=await start(t,':memory:',content)
+  const player=await client(server)
+  const wave=(await player.login(invite)).content.waves[0]
+  assert.deepEqual(wave.initiatives,first.initiatives)
+  assert.deepEqual(wave.epics[0],[{title:'Учёт популяции',key:'SEA-123'}])
+  assert.equal(wave.tip,undefined)
+  assert.equal(wave.internal,undefined)
+  const host=await client(server)
+  const captain=(await host.login(adminKey)).content.waves[0]
+  assert.deepEqual(captain,{...wave,tip:first.tip})
+})
 
 test('closed meeting keeps the roster and control panel behind separate permissions', async t => {
   const server = await start(t)

@@ -70,6 +70,8 @@ try {
   await until(()=>room.estimate()===1,'practice')
   await guest.mouse.up({button:'right'})
   await click('next')
+  const firstWave=room.content.waves[0]
+  await guest.locator('.incoming').getByText(firstWave.initiatives[0],{exact:true}).waitFor()
   await until(()=>room.phase==='fight','first battle')
   await guest.mouse.down({button:'right'})
   await until(()=>room.enemies.some(e=>e.hp<e.maxHp),'projectile hit')
@@ -89,6 +91,10 @@ try {
   await guest.click('#log')
   await guest.locator('#modal details').first().click()
   await guest.locator('#modal').getByText('Пропуск',{exact:false}).first().waitFor()
+  const entry=guest.locator('#modal details[open] article').first()
+  for(const field of ['targets','initiatives','details']){
+    await entry.getByText(firstWave[field][0],{exact:true}).waitFor()
+  }
   await guest.click('#dismiss')
   await captain.selectOption('#cp-jump','boss')
   await click('jump')

@@ -167,8 +167,9 @@ function mount(panel) {
       html('scene', `
         <div class="cp-tag">Квартал ${1+Math.floor(wave/4)} · Тройка ${1+wave%4} из 4</div>
         <h3>${esc(pack.title)}</h3>
-        <p>${pack.targets.map(esc).join(' · ')}</p>
-        <p class="small">${esc(pack.tip)}</p>
+        <ol class="cp-targets">${pack.targets.map((name,i)=>`<li><strong>${esc(name)}</strong>`+
+          (pack.initiatives?`<div class="small">${esc(pack.initiatives[i])}</div>`:'')+'</li>').join('')}</ol>
+        ${pack.tip?`<p class="cp-note">${esc(pack.tip)}</p>`:''}
         ${noShots ? '<p class="cp-warn">Нет активных стрелков. Вернитесь к бочке или задайте число вручную и снимите паузу.</p><div class="cp-buttons">'+transition('practice')+'</div>' : ''}
       `)
     } else if (boss) {

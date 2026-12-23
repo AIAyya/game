@@ -64,8 +64,11 @@ export function createGame({adminKey, invite='', db=':memory:', content=loadCont
     sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws))
   })
   function welcome(ws){
-    const waves=content.waves.map(({title,targets,tip,details})=>({title,targets,details,tip:ws.admin?tip:undefined}))
-    ws.send(JSON.stringify({type:'welcome',token:ws.token,admin:ws.admin,content:{teams:content.teams,waves,history:content.history}}))
+    const waves=content.waves.map(({title,targets,tip,details,initiatives,epics})=>({
+      title,targets,details,initiatives,tip:ws.admin?tip:undefined,
+      epics:epics?.map(items=>items.map(({title,key})=>({title,key})))
+    }))
+    ws.send(JSON.stringify({type:'welcome',token:ws.token,admin:ws.admin,content:{teams:content.teams,waves,chapters:content.chapters,history:content.history}}))
     ws.last=null
   }
   // Suppress unchanged top-level fields, particularly the roster and journal.
@@ -183,13 +186,17 @@ if(import.meta.main) {
   const local=join(root,'private')
   mkdirSync(local,{recursive:true,mode:0o700})
   const read=file=> JSON.parse(readFileSync(file,'utf8'))
-  const personal=process.argv.includes('--meeting')
-  const fleet=process.env.FLEET_PATH || (personal && join(local,'fleet.json'))
-  const meeting=process.env.MEETING_PATH || (personal && join(local,'meeting.json'))
+  const demo=process.argv.includes('--demo')
+  const defaults={fleet:join(local,'fleet.json'),meeting:join(local,'meeting.json')}
+  const configured=process.env.FLEET_PATH||process.env.MEETING_PATH
+  const personal=!demo && (process.argv.includes('--meeting') ||
+    (!configured && (existsSync(defaults.fleet)||existsSync(defaults.meeting))))
+  const fleet=!demo && (process.env.FLEET_PATH || (personal && defaults.fleet))
+  const meeting=!demo && (process.env.MEETING_PATH || (personal && defaults.meeting))
   const production=process.env.NODE_ENV==='production'
   let adminKey=process.env.CAPTAIN_KEY, invite=process.env.INVITE_KEY
   if(personal && (!existsSync(fleet)||!existsSync(meeting))){
-    throw Error('Для встречи нужны private/fleet.json и private/meeting.json. Демо доступно через npm start.')
+    throw Error('Для встречи нужны private/fleet.json и private/meeting.json. Демо доступно через npm run demo.')
   }
   const content=loadContent(fleet?read(fleet):null,meeting?read(meeting):{})
   if(personal && !production && !adminKey && !invite){
@@ -212,6 +219,6 @@ if(import.meta.main) {
   }
   const game=createGame({adminKey,invite,content,db:process.env.GAME_DB||join(local,'room.sqlite')})
   const port=await game.listen(Number(process.env.PORT||3000),process.env.HOST||(personal&&!production?'127.0.0.1':'0.0.0.0'))
-  console.log('Шестой причал · порт',port)
+  console.log('Шестой причал ·',meeting?'сценарий встречи':'демонстрационные темы','· порт',port)
   for(const event of ['SIGINT','SIGTERM'])process.once(event,()=>game.close())
 }

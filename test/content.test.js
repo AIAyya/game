@@ -36,3 +36,19 @@ test('meeting validates counts, journal descriptions and the future goals',()=>{
   assert.throws(()=>loadContent(null,{goals:Array(51).fill('Горизонт')}))
   assert.deepEqual(loadContent(null,{goals:[' Цель ']}).goals,['Цель'])
 })
+
+test('initiatives and work items follow the same three lanes as the names',()=>{
+  const {waves}=loadContent()
+  const wave={title:'Переход', targets:['Риф','Чайка','Залив'],
+    initiatives:['Обход рифов','Наблюдение за птицами','Поиск стоянки'],
+    epics:[[{title:'Карта',key:'MAP-1'},{title:'Глубины',key:'MAP-2'}],[{title:'Птицы'}],[{title:'Стоянка'}]]}
+  const route=changes=>loadContent(null,{waves:[{...wave,...changes},...waves.slice(1).map(({title,targets})=>({title,targets}))]})
+  assert.deepEqual(route({}).waves[0].epics[0],wave.epics[0])
+  assert.throws(()=>route({initiatives:['Только одна']}))
+  assert.throws(()=>route({initiatives:['Карта','  ','Порт']}))
+  assert.throws(()=>route({epics:[wave.epics[0]]}))
+  assert.throws(()=>route({epics:[[],...wave.epics.slice(1)]}))
+  assert.throws(()=>route({epics:[[{title:' '}],...wave.epics.slice(1)]}))
+  assert.throws(()=>route({epics:[wave.epics[0],wave.epics[0],wave.epics[2]]}))
+  assert.throws(()=>route({epics:[[{title:'Глубины',key:' '}],...wave.epics.slice(1)]}))
+})
