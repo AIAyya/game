@@ -8,7 +8,7 @@ const stages = {
 const phases = { intro: 'Анонс', fight: 'Бой', result: 'Итог', summary: 'Обзор квартала' }
 const tabs = { flow: 'Встреча', crew: 'Экипаж', awards: 'Награды', mic: 'Слово', goals: 'Цели' }
 const statuses = { online: 'В игре', held: 'Бронь', free: 'Свободен' }
-const names = p => [p.name, p.nick].filter(Boolean).join(' · ')
+const names = p => [p.nick, p.name].filter(Boolean).join(' · ')
 const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`
 const button = (cmd, label, style = 'secondary', id = '') =>
   `<button type="button" class="${style}" data-cmd="${cmd}" data-id="${esc(id)}">${label}</button>`

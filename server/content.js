@@ -9,6 +9,18 @@ const names = [
   ['Виктор','Счастливчик'], ['Вера','Лоцман'], ['Роберт','Медяк'], ['Нина','Чайка']
 ]
 const profiles = [0,1,2,3,7,8,9,10,5,6,4,0,11,2,9,3]
+
+// Old checkpoints include the initial portraits in the meeting digest.
+// Recreate that digest input only for lookups, never for a new roster.
+export function withLegacyOutfits(content) {
+  const counts=[0,0]
+  const crew=content.crew.map(card=>{
+    const i=counts[card.team]++
+    return {...card,profile:profiles[(card.team*9+i)%profiles.length],color:i<12?0:i%5+1}
+  })
+  return {...content,crew}
+}
+
 function requireText(s) {
   if(typeof s!=='string'|| !s.trim()) throw Error('Пустое название в данных встречи')
   return s.trim()
@@ -20,16 +32,27 @@ function getHistory({history=[]}) {
   return {sprints:unique.size,done:sum('goalsDone'),total:sum('goalsTotal'),sp:sum('completedSp')}
 }
 
-// The original crew IDs and raw fleet export stay outside browser snapshots.
+// The Bay allocated portraits by numeric ID within each ship. Preserve the
+// original order on screen and keep source IDs out of the public roster.
+function importCrew(t,team) {
+  const ids=t.crew.map(p=>requireText(p.id)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+  const slots=new Map(ids.map((id,i)=>[id,i]))
+  return t.crew.map(p=>{
+    const sourceId=p.id.trim(), slot=slots.get(sourceId)
+    return {
+      id:createHash('sha256').update(JSON.stringify([t.social?.teamId??team,sourceId])).digest('hex').slice(0,20),
+      team,name:requireText(p.name),nick:String(p.nick||'').trim(),
+      profile:slot%12,color:slot<12?0:slot%5+1
+    }
+  })
+}
+
 export function loadContent(fleet=null, meeting={}) {
   const teams=fleet ? fleet.teams.map(t=>requireText(t.name)) : ['Алые паруса','Синий прилив']
   if(teams.length!==2) throw Error('Нужны два экипажа')
   const history=fleet ? fleet.teams.map(getHistory) : []
-  const crew=fleet ? fleet.teams.flatMap((t,team)=>t.crew.map((p,i)=>({
-    id:createHash('sha256').update(JSON.stringify([t.social?.teamId??team,requireText(p.id)])).digest('hex').slice(0,20),
-    team,name:requireText(p.name),nick:String(p.nick||'').trim(),
-    profile:profiles[(team*9+i)%profiles.length],color:i<12 ? 0 : i%5+1
-  }))) : names.map(([name,nick],i)=>({id:'demo-'+i,team:+(i>=9),name,nick,profile:profiles[i],color:0}))
+  const crew=fleet ? fleet.teams.flatMap(importCrew) :
+    names.map(([name,nick],i)=>({id:'demo-'+i,team:+(i>=9),name,nick,profile:profiles[i],color:0}))
   if(new Set(crew.map(c=>c.id)).size!==crew.length) throw Error('Повтор ID внутри экипажа')
   const waves=meeting.waves??demo.waves
   const chapters=meeting.chapters??(meeting.waves?undefined:demo.chapters)

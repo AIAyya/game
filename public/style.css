@@ -68,7 +68,7 @@ h1 svg{display:block;width:100%;overflow:visible}
 h2,h3,.slab{font-family:Slab,serif;font-weight:900;line-height:1.13}
 h2{font-size:2.1em;text-align:center;letter-spacing:-.03em}
 h3{font-size:1.4em}
-#board h2{display:flex;align-items:center;justify-content:center;gap:.32em; margin:.05em auto .56em;color:#532d1d;text-shadow:0 2px #fff7db}
+#board h2{display:flex;align-items:center;justify-content:center;gap:.32em; margin:.05em auto .56em;color:#532d1d;text-shadow:0 2px #fff7db;overflow-wrap:anywhere}
 #board h2:before,#board h2:after{content:'';width:1.13em;height:.45em;background:#b0773e;clip-path:polygon(0 50%,72% 40%,83% 0,100% 50%,83% 100%,72% 60%)}
 #board h2:after{transform:scaleX(-1)}
 .tabs{display:flex;background:#66351f;border:2px solid #5b3324;padding:3px;box-shadow:0 2px #fff5cf;border-radius:13px;gap:3px;margin:0 0 .85em}
@@ -79,10 +79,9 @@ h3{font-size:1.4em}
 .member{position:relative;display:flex;flex-direction:column;justify-content:center;gap:0;min-height:9.25em;max-height:9.25em;overflow:hidden;
  border:2px solid #d6a467;background:linear-gradient(#fffbeb,#ffefc9);box-shadow:0 2px 0 #b87940,inset 0 0 0 2px #fff8;border-radius:13px;}
 .member:hover:enabled{border-color:#039994;box-shadow:0 3px #155952,inset 0 0 0 2px #fffc;filter:none;background:#fff8df}
-.member canvas{height:5.5em;width:6em;display:block}
-.member b{font-size:1.07em;font-weight:700}
-.member span,.member b{max-width:100%;padding:0 .25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.member span{font-size:.84em;color:#895b38;margin-top:.18em}
+.member canvas{height:5.25em;width:5.75em;display:block;flex:none}
+.member b{font-size:1.04em;font-weight:700;line-height:1.08;max-width:100%;padding:0 .15em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.member span{max-width:100%;padding:0 .25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86em;color:#895b38;margin-top:.18em}
 .member small{position:absolute;background:var(--blue);padding:.3em .6em;border-radius:8px;color:white;top:7px;right:6px}
 .primary,.secondary,.alert{
  font-weight:700;font-size:1em;padding:.8em 1em;color:white;border:2px solid #074d47;border-radius:13px;

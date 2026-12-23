@@ -6,7 +6,7 @@ import { randomBytes, createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { WebSocketServer, WebSocket } from 'ws'
 import { Room } from './room.js'
-import { loadContent } from './content.js'
+import { loadContent, withLegacyOutfits } from './content.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const types = {'.png':'image/png','.svg':'image/svg+xml','.js':'text/javascript','.css':'text/css','.html':'text/html','.woff2':'font/woff2'}
@@ -38,7 +38,9 @@ export function createGame({adminKey, invite='', db=':memory:', content=loadCont
   database.exec('CREATE TABLE IF NOT EXISTS meeting (id TEXT PRIMARY KEY, checkpoint TEXT NOT NULL)')
   const key=digest(JSON.stringify(content))
   const save=database.prepare('INSERT OR REPLACE INTO meeting VALUES (?, ?)')
-  const saved=database.prepare('SELECT checkpoint FROM meeting WHERE id=?').get(key)
+  const find=database.prepare('SELECT checkpoint FROM meeting WHERE id=?')
+  let saved=find.get(key)
+  if(!saved && content.history?.length) saved=find.get(digest(JSON.stringify(withLegacyOutfits(content))))
   const room=new Room(content,saved && JSON.parse(saved.checkpoint))
   let revision=room.revision, retryAt=0
   function persist(){
